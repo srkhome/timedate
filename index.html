@@ -8,7 +8,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Chart.js -->
+    <!-- Chart.js for Usage Visualization -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         tailwind.config = {
@@ -46,14 +46,14 @@
     <!-- Main Container -->
     <main class="max-w-4xl mx-auto px-4 mt-6">
 
-        <!-- API Alert Warning -->
+        <!-- API Alert Warning (If not set) -->
         <div id="apiWarning" class="hidden mb-6 p-4 bg-amber-50 border-l-4 border-amber-500 rounded-r shadow-sm">
             <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-3">
                     <i class="fa-solid fa-triangle-exclamation text-amber-600 text-xl"></i>
                     <div>
                         <p class="font-bold text-amber-800">尚未設定 Google 試算表 API 網址</p>
-                        <p class="text-sm text-amber-700">請點擊右上角設定按鈕填入 Apps Script 網址，以啟動多設備同步功能。</p>
+                        <p class="text-sm text-amber-700">請點擊右上角設定按鈕填入 Apps Script 網址，以啟動同步功能。</p>
                     </div>
                 </div>
                 <button onclick="openSettingsModal()" class="px-3 py-1 bg-amber-600 text-white text-sm rounded font-medium hover:bg-amber-700">前往設定</button>
@@ -62,15 +62,15 @@
 
         <!-- Navigation Tabs -->
         <div class="flex bg-white p-1 rounded-xl shadow-sm border border-slate-200 mb-6">
-            <button id="tabBorrow" onclick="switchTab('borrow')" class="flex-1 py-3 font-semibold rounded-lg text-brand-600 bg-brand-50 transition flex justify-center items-center gap-2">
+            <button id="tabBorrow" onclick="switchTab('borrow')" class="flex-1 py-3 font-semibold rounded-lg text-brand-600 bg-brand-50 transition flex justify-center items-center gap-2 text-sm sm:text-base">
                 <i class="fa-solid fa-hand-holding-hand"></i> 開始登記 (借出)
             </button>
-            <button id="tabActive" onclick="switchTab('active')" class="flex-1 py-3 font-semibold rounded-lg text-slate-500 hover:text-slate-700 transition flex justify-center items-center gap-2 relative">
+            <button id="tabActive" onclick="switchTab('active')" class="flex-1 py-3 font-semibold rounded-lg text-slate-500 hover:text-slate-700 transition flex justify-center items-center gap-2 relative text-sm sm:text-base">
                 <i class="fa-solid fa-clock-rotate-left"></i> 使用中平板 
                 <span id="activeBadge" class="hidden bg-rose-500 text-white text-xs px-2 py-0.5 rounded-full font-bold">0</span>
             </button>
-            <button id="tabHistory" onclick="switchTab('history')" class="flex-1 py-3 font-semibold rounded-lg text-slate-500 hover:text-slate-700 transition flex justify-center items-center gap-2">
-                <i class="fa-solid fa-list-check"></i> 全部紀錄
+            <button id="tabHistory" onclick="switchTab('history')" class="flex-1 py-3 font-semibold rounded-lg text-slate-500 hover:text-slate-700 transition flex justify-center items-center gap-2 text-sm sm:text-base">
+                <i class="fa-solid fa-chart-line"></i> 週統計與紀錄
             </button>
         </div>
 
@@ -81,12 +81,15 @@
                     <i class="fa-solid fa-pen-to-square text-brand-500"></i> 新增平板借用登記
                 </h2>
 
-                <form id="borrowForm" onsubmit="handleBorrowSubmit(event)" class="space-y-5">
+                <!-- Add autocomplete="off" and neutral field names to prevent Chrome password manager triggers -->
+                <form id="borrowForm" onsubmit="handleBorrowSubmit(event)" class="space-y-5" autocomplete="off" action="javascript:void(0);">
                     
-                    <!-- Borrower Name -->
+                    <!-- Borrower Name Field -->
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">登記人/學生姓名 <span class="text-rose-500">*</span></label>
-                        <input type="text" id="userName" required value="柯秉佑" placeholder="請輸入姓名" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                        <input type="text" id="borrowerName" name="borrower_name_input" required value="柯秉佑" placeholder="請輸入姓名" 
+                               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                               class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
                     </div>
 
                     <!-- Tablet Selection -->
@@ -95,19 +98,19 @@
                         <div class="grid grid-cols-3 gap-2.5">
                             <label class="tablet-card flex items-center p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition">
                                 <input type="radio" name="tabletPreset" value="大平板" checked onchange="toggleTabletCustom()" class="w-4 h-4 text-brand-600 border-slate-300 focus:ring-brand-500">
-                                <span class="ml-2 font-medium text-slate-700">📱 大平板</span>
+                                <span class="ml-2 font-medium text-slate-700 text-sm sm:text-base">📱 大平板</span>
                             </label>
                             <label class="tablet-card flex items-center p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition">
                                 <input type="radio" name="tabletPreset" value="iPad mini" onchange="toggleTabletCustom()" class="w-4 h-4 text-brand-600 border-slate-300 focus:ring-brand-500">
-                                <span class="ml-2 font-medium text-slate-700">📲 iPad mini</span>
+                                <span class="ml-2 font-medium text-slate-700 text-sm sm:text-base">📲 iPad mini</span>
                             </label>
                             <label class="tablet-card flex items-center p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition">
                                 <input type="radio" name="tabletPreset" value="其他" onchange="toggleTabletCustom()" class="w-4 h-4 text-brand-600 border-slate-300 focus:ring-brand-500">
-                                <span class="ml-2 font-medium text-slate-700">✏️ 其他編號</span>
+                                <span class="ml-2 font-medium text-slate-700 text-sm sm:text-base">✏️ 其他編號</span>
                             </label>
                         </div>
                         <div id="customTabletContainer" class="hidden mt-3">
-                            <input type="text" id="customTabletId" placeholder="請填寫其他平板編號/名稱" class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none">
+                            <input type="text" id="customTabletId" autocomplete="off" placeholder="請填寫其他平板編號/名稱" class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none">
                         </div>
                     </div>
 
@@ -141,7 +144,7 @@
                     <!-- Custom Reason Input -->
                     <div id="customReasonContainer" class="hidden bg-slate-50 p-4 rounded-xl border border-slate-200">
                         <label class="block text-sm font-semibold text-slate-700 mb-1">請註明其他用途原因 <span class="text-rose-500">*</span></label>
-                        <input type="text" id="customReason" placeholder="例如：自主學習、簡報製作..." class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none">
+                        <input type="text" id="customReason" autocomplete="off" placeholder="例如：自主學習、簡報製作..." class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none">
                     </div>
 
                     <!-- Start Time Option -->
@@ -186,59 +189,55 @@
             </div>
         </section>
 
-        <!-- 3. All History View -->
+        <!-- 3. All History View (Week Based) -->
         <section id="viewHistory" class="hidden space-y-6">
+            
             <!-- Week Selector Header -->
-            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-calendar-week text-brand-600 text-xl"></i>
-                    <div>
-                        <h2 class="text-base font-bold text-slate-800">選擇檢視週次 (週日至週六)</h2>
-                        <p id="selectedWeekRangeText" class="text-xs text-slate-500 font-medium mt-0.5">顯示範圍：----/--/-- ~ ----/--/--</p>
-                    </div>
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="flex items-center space-x-2">
+                    <button onclick="changeWeek(-1)" class="p-2 border border-slate-300 rounded-lg hover:bg-slate-100 transition" title="上一週">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <span id="weekRangeLabel" class="font-bold text-slate-800 text-sm sm:text-base px-2">2026/08/09 (日) ~ 2026/08/15 (六)</span>
+                    <button onclick="changeWeek(1)" class="p-2 border border-slate-300 rounded-lg hover:bg-slate-100 transition" title="下一週">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
                 </div>
-
-                <div class="flex items-center gap-2">
-                    <button onclick="changeWeek(-1)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-lg transition flex items-center gap-1">
-                        <i class="fa-solid fa-chevron-left text-xs"></i> 上一週
-                    </button>
-                    <input type="date" id="weekPicker" onchange="onWeekPickerChange(event)" class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm text-slate-700 focus:ring-2 focus:ring-brand-500 outline-none">
-                    <button onclick="changeWeek(1)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-lg transition flex items-center gap-1">
-                        下一週 <i class="fa-solid fa-chevron-right text-xs"></i>
-                    </button>
-                    <button onclick="resetToCurrentWeek()" class="px-3 py-1.5 bg-brand-50 text-brand-600 hover:bg-brand-100 text-sm font-semibold rounded-lg transition border border-brand-100">
-                        本週
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <button onclick="resetToCurrentWeek()" class="px-3 py-1.5 text-sm bg-brand-50 text-brand-600 font-semibold rounded-lg hover:bg-brand-100 transition">本週</button>
+                    <button onclick="fetchData()" class="text-sm px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 transition flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-rotate"></i> 重新整理
                     </button>
                 </div>
             </div>
 
-            <!-- Chart Section -->
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                        <i class="fa-solid fa-chart-column text-brand-500"></i> 本週每日總使用時間分析 (分鐘)
+            <!-- Usage Time Chart Card -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-column text-brand-500"></i> 本週每日總使用時間統計
                     </h3>
-                    <span id="weekTotalTimeText" class="text-sm font-semibold text-brand-600 bg-brand-50 px-3 py-1 rounded-full border border-brand-100">總計：0 分鐘</span>
+                    <span id="weekTotalTimeBadge" class="text-xs sm:text-sm font-semibold px-3 py-1 bg-brand-50 text-brand-700 rounded-full border border-brand-100">
+                        本週總計：0 分鐘
+                    </span>
                 </div>
-                <div class="relative w-full h-64 md:h-80">
+                <div class="relative w-full h-64 sm:h-72">
                     <canvas id="usageChart"></canvas>
                 </div>
             </div>
 
-            <!-- Table Section -->
+            <!-- Weekly History Table -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                <div class="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
-                    <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-                        <i class="fa-solid fa-list-check text-slate-500"></i> 該週詳細借還紀錄
+                <div class="p-4 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                    <h3 class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-slate-500"></i> 當週借還紀錄明細
                     </h3>
-                    <button onclick="fetchData()" class="text-xs px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 transition flex items-center gap-1 shadow-sm">
-                        <i class="fa-solid fa-rotate"></i> 重新整理
-                    </button>
+                    <span id="recordCountLabel" class="text-xs text-slate-500">共 0 筆</span>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-slate-50/50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
                                 <th class="p-4">平板名稱</th>
                                 <th class="p-4">借用人</th>
                                 <th class="p-4">用途</th>
@@ -329,30 +328,39 @@
     </div>
 
     <script>
-        // --- Global State ---
+        // --- Default API URL ---
         const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzmf00KvjVKjvI9MA_br0p4KIqf9iPWstVDrxSJLBxVuqZbG_K-A1iFa-QQry6CxZtX/exec';
         let apiUrl = localStorage.getItem('tablet_app_api_url') || DEFAULT_API_URL;
+
+        // --- Global State ---
         let records = [];
         let selectedRecordForReturn = null;
-        let currentSelectedDate = new Date();
-        let chartInstance = null;
+        let currentWeekAnchorDate = new Date();
+        let usageChartInstance = null;
 
         // --- Init ---
         window.onload = function() {
             document.getElementById('apiUrlInput').value = apiUrl;
-            // Initialize week picker date input
-            document.getElementById('weekPicker').value = currentSelectedDate.toISOString().slice(0, 10);
-            fetchData();
+            
+            // Initial Chart setup
+            initChart();
+            
+            if (apiUrl) {
+                fetchData();
+            } else {
+                document.getElementById('apiWarning').classList.remove('hidden');
+            }
 
+            // Auto Background Refresh every 15 seconds
             setInterval(() => {
                 if (apiUrl) fetchData(true);
             }, 15000);
         };
 
-        // --- Date / Week Helpers (Sunday to Saturday) ---
-        function getWeekBounds(date) {
-            const d = new Date(date);
-            const day = d.getDay(); // 0 is Sunday, 6 is Saturday
+        // --- Week Helpers (Sunday to Saturday) ---
+        function getSundaySaturdayRange(anchorDate) {
+            const d = new Date(anchorDate);
+            const day = d.getDay(); // 0 = Sunday
             
             const sunday = new Date(d);
             sunday.setDate(d.getDate() - day);
@@ -366,25 +374,16 @@
         }
 
         function changeWeek(offsetWeeks) {
-            currentSelectedDate.setDate(currentSelectedDate.getDate() + (offsetWeeks * 7));
-            document.getElementById('weekPicker').value = currentSelectedDate.toISOString().slice(0, 10);
+            currentWeekAnchorDate.setDate(currentWeekAnchorDate.getDate() + (offsetWeeks * 7));
             renderData();
-        }
-
-        function onWeekPickerChange(e) {
-            if (e.target.value) {
-                currentSelectedDate = new Date(e.target.value);
-                renderData();
-            }
         }
 
         function resetToCurrentWeek() {
-            currentSelectedDate = new Date();
-            document.getElementById('weekPicker').value = currentSelectedDate.toISOString().slice(0, 10);
+            currentWeekAnchorDate = new Date();
             renderData();
         }
 
-        // --- UI Interactions ---
+        // --- UI Navigation ---
         function switchTab(tab) {
             const views = { borrow: 'viewBorrow', active: 'viewActive', history: 'viewHistory' };
             const tabs = { borrow: 'tabBorrow', active: 'tabActive', history: 'tabHistory' };
@@ -471,23 +470,10 @@
             return date.toLocaleString('zh-TW', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
         }
 
-        function calculateDurationMinutes(startStr, endStr) {
-            if (!startStr) return 0;
-            const start = new Date(startStr);
-            const end = endStr ? new Date(endStr) : new Date();
-            if (isNaN(start.getTime()) || isNaN(end.getTime())) return 0;
-            const diffMs = end - start;
-            return Math.max(0, Math.round(diffMs / (1000 * 60)));
-        }
-
-        function formatDurationText(minutes) {
-            if (minutes <= 0) return '0 分鐘';
-            const hrs = Math.floor(minutes / 60);
-            const mins = minutes % 60;
-            if (hrs > 0) {
-                return `${hrs} 小時 ${mins} 分鐘`;
-            }
-            return `${mins} 分鐘`;
+        function formatDateShort(dateObj) {
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${m}/${d}`;
         }
 
         function showToast(msg, isError = false) {
@@ -515,7 +501,11 @@
         }
 
         function saveApiUrl() {
-            const url = document.getElementById('apiUrlInput').value.trim() || DEFAULT_API_URL;
+            const url = document.getElementById('apiUrlInput').value.trim();
+            if (!url) {
+                showToast('請輸入有效的 API 網址', true);
+                return;
+            }
             apiUrl = url;
             localStorage.setItem('tablet_app_api_url', url);
             document.getElementById('apiWarning').classList.add('hidden');
@@ -524,6 +514,7 @@
             fetchData();
         }
 
+        // --- Data Fetching & Sync ---
         async function fetchData(silent = false) {
             if (!apiUrl) return;
             try {
@@ -536,15 +527,62 @@
                 }
             } catch (err) {
                 console.error(err);
-                if (!silent) showToast('同步失敗，請檢查網路或 API 設定', true);
+                if (!silent) showToast('同步失敗，請檢查網路', true);
             }
         }
 
+        // --- Chart Initialization ---
+        function initChart() {
+            const ctx = document.getElementById('usageChart').getContext('2d');
+            usageChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['週日', '週一', '週二', '週三', '週四', '週五', '週六'],
+                    datasets: [{
+                        label: '當日總使用分鐘數',
+                        data: [0, 0, 0, 0, 0, 0, 0],
+                        backgroundColor: 'rgba(2, 132, 199, 0.75)',
+                        borderColor: '#0284c7',
+                        borderWidth: 1.5,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.raw || 0;
+                                    const hrs = (val / 60).toFixed(1);
+                                    return ` 使用總時間: ${val} 分鐘 (${hrs} 小時)`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: '使用時間 (分鐘)', font: { size: 12 } },
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- Render Views & Chart ---
         function renderData() {
             const activeListEl = document.getElementById('activeList');
             const historyTableBody = document.getElementById('historyTableBody');
             const activeBadge = document.getElementById('activeBadge');
 
+            // 1. Filter Active Borrows
             const activeRecords = records.filter(r => !r.endTime || r.endTime === '');
 
             if (activeRecords.length > 0) {
@@ -579,60 +617,75 @@
                 `).join('');
             }
 
-            // --- History & Week Filtering ---
-            const { sunday, saturday } = getWeekBounds(currentSelectedDate);
+            // 2. Weekly Statistics & Filtering
+            const { sunday, saturday } = getSundaySaturdayRange(currentWeekAnchorDate);
             
-            // Format Week Header Text
-            const formatDateShort = d => `${d.getFullYear()}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getDate().toString().padStart(2,'0')}`;
-            document.getElementById('selectedWeekRangeText').innerText = `顯示範圍：${formatDateShort(sunday)} (週日) ~ ${formatDateShort(saturday)} (週六)`;
+            // Format week header label
+            const sundayStr = `${sunday.getFullYear()}/${formatDateShort(sunday)} (日)`;
+            const saturdayStr = `${saturday.getFullYear()}/${formatDateShort(saturday)} (六)`;
+            document.getElementById('weekRangeLabel').innerText = `${sundayStr} ~ ${saturdayStr}`;
 
-            // Filter Records within Selected Week
-            const weekRecords = records.filter(r => {
-                if (!r.startTime) return false;
+            // Filter records within current week
+            const weeklyRecords = records.filter(r => {
                 const startTime = new Date(r.startTime);
-                return startTime >= sunday && startTime <= saturday;
+                return !isNaN(startTime.getTime()) && startTime >= sunday && startTime <= saturday;
             });
 
-            // Calculate Daily Aggregation
-            const dailyTotals = [0, 0, 0, 0, 0, 0, 0]; // Sun -> Sat
-            const weekDaysLabels = [];
+            document.getElementById('recordCountLabel').innerText = `共 ${weeklyRecords.length} 筆紀錄`;
 
-            for (let i = 0; i < 7; i++) {
-                const dayDate = new Date(sunday);
-                dayDate.setDate(sunday.getDate() + i);
-                const dayName = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'][i];
-                weekDaysLabels.push(`${dayDate.getMonth()+1}/${dayDate.getDate()} (${dayName})`);
+            // Calculate daily usage for Chart (Sun..Sat)
+            const dailyMinutes = [0, 0, 0, 0, 0, 0, 0];
+            let weekTotalMinutes = 0;
+
+            weeklyRecords.forEach(r => {
+                const st = new Date(r.startTime);
+                const et = r.endTime ? new Date(r.endTime) : new Date();
+                
+                if (!isNaN(st.getTime())) {
+                    const durationMin = Math.max(0, Math.round((et - st) / (1000 * 60)));
+                    const dayIdx = st.getDay(); // 0 = Sun
+                    dailyMinutes[dayIdx] += durationMin;
+                    weekTotalMinutes += durationMin;
+                }
+            });
+
+            // Update Chart
+            if (usageChartInstance) {
+                const dayLabels = [
+                    `週日 (${formatDateShort(sunday)})`,
+                    `週一 (${formatDateShort(new Date(sunday.getTime() + 86400000))})`,
+                    `週二 (${formatDateShort(new Date(sunday.getTime() + 86400000 * 2))})`,
+                    `週三 (${formatDateShort(new Date(sunday.getTime() + 86400000 * 3))})`,
+                    `週四 (${formatDateShort(new Date(sunday.getTime() + 86400000 * 4))})`,
+                    `週五 (${formatDateShort(new Date(sunday.getTime() + 86400000 * 5))})`,
+                    `週六 (${formatDateShort(saturday)})`
+                ];
+                usageChartInstance.data.labels = dayLabels;
+                usageChartInstance.data.datasets[0].data = dailyMinutes;
+                usageChartInstance.update();
             }
 
-            weekRecords.forEach(r => {
-                const st = new Date(r.startTime);
-                const dayIdx = st.getDay(); // 0: Sun, 6: Sat
-                const duration = calculateDurationMinutes(r.startTime, r.endTime);
-                dailyTotals[dayIdx] += duration;
-            });
+            const totalHoursStr = (weekTotalMinutes / 60).toFixed(1);
+            document.getElementById('weekTotalTimeBadge').innerText = `本週總計：${weekTotalMinutes} 分鐘 (${totalHoursStr} 小時)`;
 
-            const weekTotalMinutes = dailyTotals.reduce((a, b) => a + b, 0);
-            document.getElementById('weekTotalTimeText').innerText = `本週總計：${formatDurationText(weekTotalMinutes)}`;
-
-            // Render Chart
-            renderChart(weekDaysLabels, dailyTotals);
-
-            // Render Table
-            if (weekRecords.length === 0) {
+            // Render History Table
+            if (weeklyRecords.length === 0) {
                 historyTableBody.innerHTML = `
                     <tr>
-                        <td colspan="7" class="p-8 text-center text-slate-400 font-medium">
-                            此週次內無任何使用紀錄
-                        </td>
+                        <td colspan="7" class="text-center py-8 text-slate-400">當週尚無任何借還紀錄</td>
                     </tr>
                 `;
             } else {
-                historyTableBody.innerHTML = weekRecords.map(r => {
+                historyTableBody.innerHTML = weeklyRecords.map(r => {
                     const isReturned = r.endTime && r.endTime !== '';
-                    const durationMins = calculateDurationMinutes(r.startTime, r.endTime);
                     const statusBadge = isReturned 
                         ? `<span class="px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-600 rounded-full">已歸還</span>`
                         : `<span class="px-2.5 py-1 text-xs font-semibold bg-amber-100 text-amber-700 rounded-full animate-pulse">使用中</span>`;
+
+                    const st = new Date(r.startTime);
+                    const et = r.endTime ? new Date(r.endTime) : new Date();
+                    const durationMinutes = Math.max(0, Math.round((et - st) / (1000 * 60)));
+                    const durationText = isReturned ? `${durationMinutes} 分鐘` : `${durationMinutes} 分鐘 (累計中)`;
 
                     return `
                         <tr class="hover:bg-slate-50 transition">
@@ -641,7 +694,7 @@
                             <td class="p-4 text-slate-700">${r.purpose} ${r.customReason ? `<span class="text-xs text-slate-400">(${r.customReason})</span>` : ''}</td>
                             <td class="p-4 text-slate-500">${formatDisplayTime(r.startTime)}</td>
                             <td class="p-4 text-slate-500">${formatDisplayTime(r.endTime)}</td>
-                            <td class="p-4 font-semibold text-brand-600">${formatDurationText(durationMins)}</td>
+                            <td class="p-4 font-semibold text-brand-600">${durationText}</td>
                             <td class="p-4">${statusBadge}</td>
                         </tr>
                     `;
@@ -649,55 +702,7 @@
             }
         }
 
-        function renderChart(labels, data) {
-            const ctx = document.getElementById('usageChart').getContext('2d');
-            
-            if (chartInstance) {
-                chartInstance.destroy();
-            }
-
-            chartInstance = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: '總使用時間 (分鐘)',
-                        data: data,
-                        backgroundColor: 'rgba(2, 132, 199, 0.75)',
-                        borderColor: '#0284c7',
-                        borderWidth: 1.5,
-                        borderRadius: 8,
-                        hoverBackgroundColor: '#0369a1'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    const mins = context.raw || 0;
-                                    return ` 使用時間: ${formatDurationText(mins)}`;
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            title: { display: true, text: '使用時間 (分鐘)', color: '#64748b' },
-                            ticks: { precision: 0 }
-                        },
-                        x: {
-                            grid: { display: false }
-                        }
-                    }
-                }
-            });
-        }
-
+        // --- Handle Borrow Submission ---
         async function handleBorrowSubmit(e) {
             e.preventDefault();
             if (!apiUrl) {
@@ -715,7 +720,7 @@
                 ? document.getElementById('customTabletId').value.trim() 
                 : tabletPreset;
 
-            const userName = document.getElementById('userName').value.trim();
+            const userName = document.getElementById('borrowerName').value.trim();
             const purpose = document.querySelector('input[name="purpose"]:checked').value;
             const customReason = purpose === '其他' ? document.getElementById('customReason').value.trim() : '';
             
@@ -745,7 +750,7 @@
                     showToast('登記借出成功！');
                     document.getElementById('borrowForm').reset();
                     // Reset defaults
-                    document.getElementById('userName').value = '柯秉佑';
+                    document.getElementById('borrowerName').value = '柯秉佑';
                     toggleTabletCustom();
                     toggleCustomReason();
                     toggleStartTimeInput();
@@ -763,6 +768,7 @@
             }
         }
 
+        // --- Return Action ---
         function openReturnModal(id) {
             selectedRecordForReturn = records.find(r => r.id === id);
             if (!selectedRecordForReturn) return;
